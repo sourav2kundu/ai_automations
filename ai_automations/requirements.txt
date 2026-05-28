@@ -1,0 +1,7 @@
+# Python requirements for Splunk Log Onboarding AI Agent
+openai>=1.0.0  # For Gemini Pro 2.5 or compatible LLM API
+requests>=2.31.0  # For HTTP requests (Ollama, Splunk REST, etc.)
+python-dotenv>=1.0.0  # For environment variable management
+ollama>=0.1.0  # Ollama Python client (optional, requests is primary)
+pydantic>=2.0.0  # Data validation
+pyyaml>=6.0  # YAML config file support
