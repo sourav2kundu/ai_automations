@@ -100,6 +100,30 @@ class SplunkMCPClient:
             args["sourcetype"] = sourcetype
         return self.call_tool("get_fields", args)
 
+    # def get_user_info(self, username: str) -> str:
+    #     """Get specific user info directly via Splunk REST API."""
+    #     import requests
+    #     url = f"https://127.0.0.1:8089/services/authentication/users/{username}"
+    #     resp = requests.get(
+    #         url,
+    #         headers={"Authorization": f"Bearer {SPLUNK_TOKEN}"},
+    #         verify=False,
+    #         params={"output_mode": "json"}
+    #     )
+    #     if resp.status_code == 404:
+    #         return f"User '{username}' not found in Splunk"
+    #     resp.raise_for_status()
+    #     data = resp.json()
+    #     entry = data.get("entry", [{}])[0]
+    #     content = entry.get("content", {})
+    #     return (
+    #         f"User: {entry.get('name')}\n"
+    #         f"Roles: {content.get('roles', [])}\n"
+    #         f"Real name: {content.get('realname', '')}\n"
+    #         f"Email: {content.get('email', '')}\n"
+    #         f"Default app: {content.get('defaultApp', '')}"
+    #     )
+
 
 # ─── Ollama + Splunk MCP Agent ────────────────────────────────────────────────
 
@@ -147,8 +171,15 @@ class SplunkQueryAgent:
                 "role":    "system",
                 "content": (
                     "You are a Splunk analyst. Use the available tools to query "
-                    "Splunk and answer questions accurately. Always use tools to "
-                    "fetch real data rather than guessing."
+                    "Splunk and answer questions accurately. "
+                    "IMPORTANT RULES:\n"
+                    "1. When asked about a specific user, ALWAYS pass the exact "
+                    "username as an argument to the tool.\n"
+                    "2. Never return results about other users when a specific "
+                    "username is asked.\n"
+                    "3. If a user is not found in results, say clearly "
+                    "'User not found in Splunk'.\n"
+                    "4. Always filter results to match exactly what was asked."
                 ),
             },
             {"role": "user", "content": question},
